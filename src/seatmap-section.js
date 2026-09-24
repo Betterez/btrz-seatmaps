@@ -2026,6 +2026,18 @@ class SeatmapSection {
     return seatRowLabel;
   }
 
+  /**
+   * The value of a seat fee: "+$5.00" / "+10%" (surcharge), "-$5.00" / "-10%" (discount, `displaySign` "-" or
+   * `isDiscount`) or "$40.00" for an override price (the price of the seat).
+   */
+  static getFeeValueLabel(fee) {
+    if (fee.type === "override") {
+      return `$${fee.value}`;
+    }
+    const sign = fee.displaySign || (fee.isDiscount ? "-" : "+");
+    return `${sign}${fee.type === "$" ? "$" : ""}${fee.value}${fee.type === "%" ? "%" : ""}`;
+  }
+
   static getSeatTitle(elem, sectionName, labels, seatClasses, fees) {
     const seat = elem.label ? `${labels.seat}: ${elem.label} \n` : "";
     const row = elem.rowLabel ? `${labels.row}: ${elem.rowLabel} \n` : "";
@@ -2035,7 +2047,7 @@ class SeatmapSection {
     const seatClass = seatClasses.find((sc) => sc._id === elem.seatClass);
     const seatClassName = seatClass && seatClass.value ? `${labels.seatClass}: ${seatClass.value} \n` : "";
     const fee = fees.find((fee) => fee._id === elem.fee);
-    const feeName = fee && fee.name ? `${labels.fee}: ${fee.name} (+${fee.type === "$" ? "$" : ""}${fee.value}${fee.type === "%" ? "%" : ""}) \n` : "";
+    const feeName = fee && fee.name ? `${labels.fee}: ${fee.name} (${SeatmapSection.getFeeValueLabel(fee)}) \n` : "";
 
     const isAccessible = elem.accessible ? `${labels.accessible}` : "";
     const isEmergency = elem.emergency ? `${labels.emergency}` : "";
