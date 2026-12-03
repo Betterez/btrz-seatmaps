@@ -2016,7 +2016,8 @@ class SeatmapSection {
         return r.row === rowNumber - 1;
       });
       if(!seatRow){
-        return;
+        // No labelled row before this one (e.g. the last row right after the driver row): it is the first row.
+        return this.corridor.some((r) => r.row < rowNumber) ? undefined : this.#getFirstRowLabel();
       }
       seatRowLabel = (seatRow.label || seatRow.alternativeLabel);
       seatRowLabel = !this.showRowLabels || this.rowLabelType === SeatmapSection.LABEL_TYPES.Number ?
@@ -2024,6 +2025,13 @@ class SeatmapSection {
         String.fromCharCode(seatRowLabel.charCodeAt(0) + 1);
     }
     return seatRowLabel;
+  }
+
+  #getFirstRowLabel() {
+    if (this.showRowLabels) {
+      return this.startingRowLabel;
+    }
+    return this.rowLabelType === SeatmapSection.LABEL_TYPES.Number ? 1 : "A";
   }
 
   static getSeatTitle(elem, sectionName, labels, seatClasses, fees) {
