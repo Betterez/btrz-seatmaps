@@ -419,4 +419,61 @@ describe("Seatmap section", function () {
     });
   });
 
+  describe("Row labels when the only seat row is the last row after the driver row.", () => {
+    function buildShortSection(overrides = {}) {
+      return new SeatmapSection("grid", {
+        rowsEnumNoGaps: false,
+        seatsPerRowLeft: 1,
+        seatsPerRowRight: 1,
+        customSeats: [],
+        facilities: [
+          { type: "door", row: 1, col: 3, height: 1, width: 1, alignment: { key: 2, value: "Right" } },
+          { type: "driver", row: 1, col: 1, height: 1, width: 3, label: "", alignment: { key: 1, value: "Left" } }
+        ],
+        availableRows: "2",
+        availableCols: 3,
+        enumType: 1,
+        enumDir: 2,
+        startingSeatLabel: 1,
+        rowLabelType: 1,
+        seatLabelType: 1,
+        startingRowLabel: "1",
+        showRowLabels: true,
+        lastRowNoGap: true,
+        name: "Main",
+        capacity: 3,
+        rowLabelRange: "",
+        ...overrides
+      });
+    }
+
+    it("Should label the seats with the starting row label.", () => {
+      const section = buildShortSection();
+      assert.equal(section.corridor.length, 0);
+      assert.equal(section.seats.length, 3);
+      section.seats.forEach((s) => {
+        assert.equal(s.row, 2);
+        assert.equal(s.rowLabel, "1");
+        assert.notEqual(s.label, undefined);
+      });
+    });
+
+    it("Should use the configured starting row label and type.", () => {
+      const section = buildShortSection({ rowLabelType: 2, startingRowLabel: "C" });
+      section.seats.forEach((s) => assert.equal(s.rowLabel, "C"));
+    });
+
+    it("Should use the default first label when row labels are hidden.", () => {
+      assert.ok(buildShortSection({ showRowLabels: false }).seats.every((s) => s.rowLabel === 1));
+      assert.ok(buildShortSection({ showRowLabels: false, rowLabelType: 2 }).seats.every((s) => s.rowLabel === "A"));
+    });
+
+    it("Should expose the row label on the drawn seat.", () => {
+      buildShortSection().draw();
+      const seats = document.querySelectorAll("#grid [data-type='seat']");
+      assert.equal(seats.length, 3);
+      seats.forEach((e) => assert.equal(e.dataset.rowLabel, "1"));
+    });
+  });
+
 });
